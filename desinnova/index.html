@@ -3,6 +3,7 @@
 <head>
 <script>window.TRACKER_BACKEND="https://script.google.com/macros/s/AKfycbzsN3rHqad6_gLi-xsz-5tTA64oLDBAMZ0Tx1q2N8rRSLeZ514P7Ul-QV6PSa008v3W/exec";</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23e4002b%22/%3E%3Cpath d=%22M16 22h32M32 22v26%22 stroke=%22white%22 stroke-width=%228%22/%3E%3C/svg%3E"><meta name="theme-color" content="#e4002b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Work Tracker">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Desinnova Work Tracker</title>
@@ -108,7 +109,7 @@ label.f textarea{min-height:70px}
 .moves div{display:flex;gap:8px;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)}.moves div:last-child{border:0}
 .log{font-size:14px;max-height:220px;overflow:auto;border-top:1px solid var(--line);margin-top:8px}
 .log div{padding:6px 0;border-bottom:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:600;z-index:30;max-width:92vw;display:none}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:600;z-index:30;max-width:92vw;display:none}
 .toast.show{display:block}
 .panel{border:2px solid var(--ink);padding:18px 20px;margin:18px 0}
 .panel ol{margin:8px 0 0;padding-left:20px}.panel li{margin:6px 0}
@@ -119,6 +120,45 @@ input.t{min-height:40px;padding:6px 8px;border:1.5px solid var(--line);backgroun
 @media(max-width:760px){.kpis,.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border:0}.sumrow div:nth-child(2){border:0}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tr{grid-template-columns:76px minmax(0,1fr)}.tr .acts{grid-column:1/-1;justify-content:flex-start}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}}
+
+/* phone bottom bar, assistant, now card */
+.bnav{display:none}
+.asst-btn{position:fixed;right:18px;bottom:22px;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);border:0;z-index:16;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.asst-btn svg{width:28px;height:28px}
+.asst-btn .bd{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;border-radius:11px;font:700 12px/1 Archivo,sans-serif;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg)}
+.asst{position:fixed;right:18px;bottom:92px;width:min(400px,calc(100vw - 24px));max-height:72vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-top:8px solid var(--red);z-index:17;box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.asst[hidden]{display:none}
+.asst .ah{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.asst .ah b{font-size:19px;font-stretch:112%;display:block;line-height:1.2}
+.ai{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ai i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.ai.urgent i{background:var(--red)}.ai.warn i{background:#e08a00}.ai.good i{background:#1a8a3a}
+.ai .row{margin-top:8px;gap:6px}
+.asst .af{padding:12px 16px;font-size:13px;color:var(--mut)}
+.now{border:3px solid var(--ink);padding:16px 18px;margin:16px 0 6px;display:grid;gap:6px}
+.now.run{border-color:var(--red)}
+.now .lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.now.run .lbl{color:var(--red)}
+.now .big{font-size:clamp(22px,4vw,30px);font-weight:800;font-stretch:112%;line-height:1.1}
+.now .row .btn{min-height:50px;font-size:17px}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hchips button{min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.hchips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.hdr-add{margin-left:auto}
+.sheet button{display:block;width:100%;text-align:left;min-height:52px;font-size:17px;font-weight:700;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;padding:0 4px}
+@media(max-width:760px){
+ nav.tabs{display:none}header.top{padding-bottom:12px}
+ .bnav{display:grid;position:fixed;left:0;right:0;bottom:0;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);z-index:15;padding-bottom:env(safe-area-inset-bottom)}
+ .bnav button{background:none;border:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px Archivo,sans-serif;color:var(--mut);cursor:pointer}
+ .bnav button svg{width:24px;height:24px}
+ .bnav button.on{color:var(--red)}
+ .bnav .plus svg{width:44px;height:44px}
+ body{padding-bottom:80px}
+ .asst-btn{bottom:84px;right:14px;width:54px;height:54px}
+ .asst{left:10px;right:10px;width:auto;bottom:146px;max-height:62vh}
+ .toast{bottom:auto;top:12px}
+}
+@media(prefers-reduced-motion:no-preference){.asst{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(12px);opacity:0}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -127,6 +167,9 @@ input.t{min-height:40px;padding:6px 8px;border:1.5px solid var(--line);backgroun
 <main class="band"><div class="wrap" id="main"><p class="mut">Connecting…</p></div></main>
 <div class="ov" id="ov"><div class="md-box" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<nav class="bnav" id="bnav" aria-label="Main"></nav>
+<button class="asst-btn" id="asstBtn" data-a="asst" aria-label="Open your assistant" hidden></button>
+<section class="asst" id="asst" hidden aria-label="Assistant"></section>
 <script>
 {
 // ==SCHED==
@@ -352,7 +395,7 @@ async function pull(){
   catch(e){if(/SESSION/.test(String(e&&e.message)))sessionLost();else{S.note='Can’t reach the tracker right now. Showing what was last loaded.';render()}}
 }
 function sessionLost(){S.token=null;S.members={};S.tasks={};store.set(TOKEN_KEY,null);S.authed=false;closeModal();bootLogin('Please log in again.')}
-function firstView(v){applyView(v);S.authed=true;S.loading=false;if(S.owner)S.view='overview';else{S.view='person';S.pid=S.me}S.tab='today';S.focus=dayStart(new Date());render();maintain()}
+function firstView(v){applyView(v);S.authed=true;S.loading=false;if(S.owner)S.view='overview';else{S.view='person';S.pid=S.me}S.asstShown=0;S.tab='today';S.focus=dayStart(new Date());render();maintain();setTimeout(()=>{try{assistantTick()}catch(e){}},1500)}
 
 /* ---------- routines (repeating tasks) ---------- */
 const RECUR_DAYS=14; // routines are put on the plan two weeks ahead
@@ -418,12 +461,13 @@ async function init(){
 function render(){
   $('#clock').textContent=fDT(new Date())+(S.saving?' · saving…':'');
   const nav=$('#nav'),m=$('#main');
-  if(!S.authed){nav.innerHTML='';m.innerHTML=S.fatal?`<div class="panel"><h2>Can’t open the tracker</h2><p>${esc(S.fatal)}</p></div>`:vLogin();return}
+  if(!S.authed){nav.innerHTML='';chrome(false);m.innerHTML=S.fatal?`<div class="panel"><h2>Can’t open the tracker</h2><p>${esc(S.fatal)}</p></div>`:vLogin();return}
   const acct=`<button data-a="mypin">Change PIN</button><button data-a="logout">Log out</button>`;
   if(S.owner){
     const it=[['overview','Overview'],['schedule','Schedule'],['tasks','All tasks'],['routines','Routines'],['reports','Reports'],['team','Team & hours']];
     nav.innerHTML=it.map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')+(S.view==='person'?`<button class="on">${esc(nameOf(S.pid))}</button>`:'')+acct;
   }else nav.innerHTML=[['person','My work'],['routines','Routines'],['reports','Report']].map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')+acct;
+  chrome(true);
   if(S.view==='team'&&S.dirty&&m.querySelector('#pa-n'))return; // don't wipe half-typed team edits
   S.dirty=false;
   const note=S.note?`<div class="note">${esc(S.note)}</div>`:'';
@@ -573,8 +617,9 @@ function vPerson(id){
   const tabs=[['today','Day'],['week','Week'],['month','Month']].map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('');
   let body='';
   if(S.tab==='today')body=vDay(id);else if(S.tab==='week')body=vWeek(id);else body=vMonth(id);
+  const nowc=S.tab==='today'&&ymd(S.focus)===ymd(new Date())?nowCard(id):'';
   return `<h2>${self?'My work':esc(nameOf(id))}</h2><p class="mut" style="margin:0">${(self?nameOf(id):roleOf(id))?esc(self?nameOf(id):roleOf(id))+' · ':''}${esc(c.start)}–${esc(c.end)}, break ${esc(c.bs)}–${esc(c.be)} · ${c.days.map(d=>WD[d]).join(' ')}</p>
-  <div class="kpis"><div class="kpi"><b>${L.pend}</b><span>Pending</span></div><div class="kpi ${L.late?'hot':''}"><b>${L.late}</b><span>Behind schedule</span></div><div class="kpi"><b style="font-size:clamp(20px,3vw,30px)">${L.bt&&L.bt>new Date()?esc(fD(L.bt)):'Free'}</b><span>${L.bt&&L.bt>new Date()?'Booked till '+esc(fT(L.bt)):'No open work'}</span></div><div class="kpi"><b style="font-size:clamp(18px,2.6vw,26px);font-stretch:100%">${L.run?'<span class="live"></span>'+esc(L.run.title):'—'}</b><span>Working on now</span></div></div>
+  ${nowc}<div class="kpis"><div class="kpi"><b>${L.pend}</b><span>Pending</span></div><div class="kpi ${L.late?'hot':''}"><b>${L.late}</b><span>Behind schedule</span></div><div class="kpi"><b style="font-size:clamp(20px,3vw,30px)">${L.bt&&L.bt>new Date()?esc(fD(L.bt)):'Free'}</b><span>${L.bt&&L.bt>new Date()?'Booked till '+esc(fT(L.bt)):'No open work'}</span></div><div class="kpi"><b style="font-size:clamp(18px,2.6vw,26px);font-stretch:100%">${L.run?'<span class="live"></span>'+esc(L.run.title):'—'}</b><span>Working on now</span></div></div>
   <div class="row" style="margin:12px 0">${S.owner?`<button class="btn red" data-a="assign" data-p="${esc(id)}" data-urgent="1">Urgent task</button><button class="btn" data-a="assign" data-p="${esc(id)}">Assign task</button>`:`<button class="btn dark" data-a="assign" data-p="${esc(id)}">Add my task</button>`}<button class="btn ghost" data-a="replan" data-p="${esc(id)}" title="Move overdue and overlapping tasks so the plan starts from now">Re-plan from now</button><button class="btn ghost" data-a="repfor" data-p="${esc(id)}">PDF report</button></div>
   <div class="seg" role="tablist">${tabs}</div>${body}`;
 }
@@ -647,7 +692,7 @@ function assignModal(pid,urgent){
   ${S.owner?`<label class="f">Assign to<select name="uid" id="a-uid"><option value="">Choose a person…</option>${ids.map(id=>`<option value="${esc(id)}" ${id===pid?'selected':''}>${esc(nameOf(id))} — ${esc(free(id))}</option>`).join('')}</select></label>`:`<input type="hidden" name="uid" value="${esc(S.me)}">`}
   <label class="f">Task<input name="title" id="a-title" required placeholder="e.g. BOQ for Be Veg kitchen block"></label>
   <div class="grid2"><label class="f">Project<input name="project" list="plist" placeholder="Project or client"><datalist id="plist">${projects().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
-  <label class="f">Hours needed<input name="hours" type="number" min="0.25" step="0.25" value="${urgent?1:2}" inputmode="decimal"></label></div>
+  <label class="f">Hours needed<input name="hours" id="a-hrs" type="number" min="0.25" step="0.25" value="${urgent?1:2}" inputmode="decimal"><span class="hchips">${[0.5,1,2,4,8].map(h=>`<button type="button" data-a="hrs" data-v="${h}" class="${(urgent?1:2)===h?'on':''}">${h<1?'30 min':h+'h'}</button>`).join('')}</span></label></div>
   <div class="grid2"><label class="f">Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent" ${urgent?'selected':''}>Urgent</option></select></label>
   <label class="f">Deadline (optional)<input name="due" type="date"></label></div>
   <label class="f">When should it start?</label>
@@ -919,6 +964,136 @@ async function makeReport(f){
   S.pdf={name:r.name,url:URL.createObjectURL(new Blob([u],{type:'application/pdf'}))};render();toast('PDF ready');
 }
 
+
+/* ---------- phone bar, Now card, assistant ---------- */
+const IC={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ plus:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#e4002b"/><path d="M24 14v20M14 24h20" stroke="#fff" stroke-width="4"/></svg>',
+ rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6M9 9h3"/></svg>',
+ ast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8l.9 1.9L15 10.8l-2.1.9L12 13.6l-.9-1.9L9 10.8l2.1-.9z" fill="currentColor"/></svg>'
+};
+function chrome(on){
+  const bn=$('#bnav'),ab=$('#asstBtn');
+  if(!on){bn.innerHTML='';ab.hidden=true;$('#asst').hidden=true;return}
+  const items=S.owner?[['overview','Home',IC.home],['schedule','Schedule',IC.cal],['+','',IC.plus],['tasks','Tasks',IC.list],['more','More',IC.more]]
+                     :[['person','My work',IC.home],['routines','Routines',IC.cal],['+','',IC.plus],['reports','Report',IC.rep],['more','More',IC.more]];
+  bn.innerHTML=items.map(([k,l,ic])=>k==='+'?`<button class="plus" data-a="assign" ${S.owner?'':`data-p="${esc(S.me)}"`} aria-label="${S.owner?'Assign a task':'Add my task'}">${ic}</button>`
+    :k==='more'?`<button data-a="more" class="${['routines','reports','team'].includes(S.view)&&S.owner?'on':''}">${ic}<span>${l}</span></button>`
+    :`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${ic}<span>${l}</span></button>`).join('');
+  const A=assistantItems(),n=A.filter(x=>x.lvl==='urgent'||x.lvl==='warn').length;
+  ab.hidden=false;ab.innerHTML=IC.ast+(n?`<span class="bd">${n}</span>`:'');
+  ab.setAttribute('aria-label','Assistant'+(n?', '+n+' reminders':''));
+  if(!$('#asst').hidden)drawAssistant(A);
+}
+function moreSheet(){
+  const it=S.owner?[['routines','Routines'],['reports','Reports'],['team','Team & hours'],['mypin','Change PIN'],['logout','Log out']]:[['mypin','Change PIN'],['logout','Log out']];
+  S.mctx={kind:'more'};
+  openModal(`<h4>More</h4><div class="sheet" style="margin-top:10px">${it.map(([k,l])=>k==='mypin'||k==='logout'?`<button data-a="${k}">${l}</button>`:`<button data-a="nav" data-v="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn ghost" data-a="close">Close</button></div>`);
+}
+// the big card at the top of Today: what you're on now, or what's next
+function nowCard(id){
+  const now=new Date(),run=running(id),ts=tasksOf(id);
+  if(run){
+    const sp=spentMin(run),pl=(+run.hours||0)*60,over=sp>pl&&pl>0;
+    return `<div class="now run"><span class="lbl"><span class="live"></span>Working on now · ${fh(sp/60)} of ${fh(pl/60)}${over?' · over planned time':''}</span>
+    <span class="big">${esc(run.title)}</span>${run.project?`<span class="small mut">${esc(run.project)}</span>`:''}
+    <div class="row" style="margin-top:6px"><button class="btn" data-a="pause" data-p="${esc(id)}" data-t="${esc(run.id)}">Pause</button><button class="btn dark" data-a="done" data-p="${esc(id)}" data-t="${esc(run.id)}">Done</button><button class="btn ghost" data-a="task" data-p="${esc(id)}" data-t="${esc(run.id)}">Add update</button></div></div>`;
+  }
+  const next=ts.filter(t=>isOpen(t)&&!isMissed(t)&&(!t.recur||endOf(t,cal(id))>now)).sort((a,b)=>parseDT(a.start)-parseDT(b.start))[0];
+  if(!next)return `<div class="now"><span class="lbl">All clear</span><span class="big">Nothing waiting for ${id===S.me?'you':esc(nameOf(id))}.</span></div>`;
+  const st=parseDT(next.start),mins=Math.round((st-now)/60000);
+  const when=mins<=0?'Planned to start '+(mins<-1?Math.abs(mins)>=60?fh(-mins/60)+' ago':(-mins)+' min ago':'now'):mins<60?'Starts in '+mins+' min':'Next · '+(ymd(st)===ymd(now)?fT(st):fDT(st));
+  return `<div class="now${mins<=0?' run':''}"><span class="lbl">${esc(when)}</span><span class="big">${esc(next.title)}</span><span class="small mut">${esc(fT(st))} to ${esc(fT(endOf(next,cal(id))))}${next.project?' · '+esc(next.project):''}${next.due?' · due '+esc(fD(parseDT(next.due))):''}</span>
+  <div class="row" style="margin-top:6px">${next.recur?`<button class="btn dark" data-a="done" data-p="${esc(id)}" data-t="${esc(next.id)}">Done</button><button class="btn ghost" data-a="skip" data-p="${esc(id)}" data-t="${esc(next.id)}">Skip</button>`:`<button class="btn red" data-a="start" data-p="${esc(id)}" data-t="${esc(next.id)}">Start now</button><button class="btn ghost" data-a="task" data-p="${esc(id)}" data-t="${esc(next.id)}">Details</button>`}</div></div>`;
+}
+// The assistant: plain rules over the plan, no outside service. Each item: level, text, buttons.
+const seenKey='twt_seen'+(BACKEND?'_'+BACKEND.split('/s/')[1].slice(0,8):'');
+function assistantItems(){
+  const now=new Date(),out=[],today=ymd(now),add=(lvl,html,acts,key)=>out.push({lvl,html,acts:acts||[],key});
+  const A=(a,l,p,t,cls)=>({a,l,p,t,cls});const told=new Set();
+  const me=S.me,c=cal(me),mine=tasksOf(me);
+  if(S.members[me]){
+    const run=running(me);
+    if(run){const sp=spentMin(run),pl=(+run.hours||0)*60;
+      if(pl&&sp>pl+10)add('warn',`<b>${esc(run.title)}</b> has run ${fh(sp/60)}, over its ${fh(pl/60)} plan. Mark it done, or post an update on what's left.`,[A('done','Done',me,run.id,'dark'),A('task','Update',me,run.id)]);
+    }
+    const open=mine.filter(t=>isOpen(t)&&!t.recur);
+    const due=open.filter(t=>t.due).map(t=>({t,d:Math.round((dayStart(parseDT(t.due))-dayStart(now))/864e5)}));
+    due.forEach(x=>{if(x.d<=1)told.add(x.t.id)});
+    due.filter(x=>x.d<0).forEach(x=>add('urgent',`<b>${esc(x.t.title)}</b> was due ${esc(fD(parseDT(x.t.due)))}. Finish it or ask for a new date.`,[A('task','Open',me,x.t.id)]));
+    due.filter(x=>x.d===0).forEach(x=>add('urgent',`<b>${esc(x.t.title)}</b> is due <b>today</b>.`,[x.t.status==='doing'?A('task','Open',me,x.t.id):A('start','Start',me,x.t.id,'red')]));
+    due.filter(x=>x.d===1).forEach(x=>add('warn',`<b>${esc(x.t.title)}</b> is due <b>tomorrow</b>.`,[A('task','Open',me,x.t.id)]));
+    due.filter(x=>x.d>1&&x.d<=3).forEach(x=>add('info',`<b>${esc(x.t.title)}</b> is due ${esc(fD(parseDT(x.t.due)))} (in ${x.d} days).`,[A('task','Open',me,x.t.id)]));
+    const late=open.filter(t=>t.status==='todo'&&endOf(t,c)<now);
+    if(late.length)add('warn',`${late.length} task${late.length>1?'s are':' is'} behind schedule${late.length===1?': <b>'+esc(late[0].title)+'</b>':''}. Re-plan to move ${late.length>1?'them':'it'} from now.`,[A('replan','Re-plan from now',me,'','dark')]);
+    if(!run){
+      const next=open.filter(t=>t.status==='todo'&&endOf(t,c)>now).sort((a,b)=>parseDT(a.start)-parseDT(b.start))[0];
+      if(next){const m=Math.round((parseDT(next.start)-now)/60000);
+        if(told.has(next.id)){}else if(m<=0)add('urgent',`<b>${esc(next.title)}</b> was planned to start at ${esc(fT(parseDT(next.start)))}.`,[A('start','Start now',me,next.id,'red')]);
+        else if(m<=30)add('warn',`Next up in ${m} min: <b>${esc(next.title)}</b> at ${esc(fT(parseDT(next.start)))}.`,[A('start','Start',me,next.id,'red')]);
+      }
+    }
+    mine.filter(t=>t.recur&&t.status==='todo'&&ymd(parseDT(t.start))===today&&parseDT(t.start)<=now).forEach(t=>add('warn',`Routine: <b>${esc(t.title)}</b> at ${esc(fT(parseDT(t.start)))}. Tick it once done.`,[A('done','Done',me,t.id,'dark'),A('skip','Skip',me,t.id)]));
+    const soonR=mine.filter(t=>t.recur&&t.status==='todo'&&parseDT(t.start)>now&&(parseDT(t.start)-now)<=30*60000)[0];
+    if(soonR)add('info',`Routine coming up: <b>${esc(soonR.title)}</b> at ${esc(fT(parseDT(soonR.start)))}.`);
+    const missed=mine.filter(t=>isMissed(t)&&(now-parseDT(t.start))<3*864e5);
+    if(missed.length)add('info',`${missed.length} routine${missed.length>1?'s were':' was'} not ticked in the last few days (${esc([...new Set(missed.map(t=>t.title))].join(', '))}).`);
+    const endT=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,hm(c.start?c.end:'18:00'));
+    const leftToday=open.filter(t=>t.status==='todo'&&ymd(parseDT(t.start))===today&&endOf(t,c)>endT);
+    if((c.days||[]).includes(now.getDay())&&endT-now<=60*60000&&endT>now&&leftToday.length)add('info',`Day ends at ${esc(fT(endT))}. ${leftToday.length} task${leftToday.length>1?'s':''} will run into tomorrow.`);
+  }
+  if(S.owner){
+    for(const id of memberIds()){ if(id===me)continue;
+      const ts=tasksOf(id),cc=cal(id),nm=esc(nameOf(id));
+      const pd=ts.filter(t=>isOpen(t)&&!t.recur&&t.due&&parseDT(t.due+'T23:59')<now);
+      if(pd.length)add('urgent',`${nm}: <b>${esc(pd[0].title)}</b>${pd.length>1?' and '+(pd.length-1)+' more':''} past deadline.`,[A('person','Open plan',id)]);
+      const dt=ts.filter(t=>isOpen(t)&&!t.recur&&t.due===today);
+      if(dt.length)add('warn',`${nm} has ${dt.length} task${dt.length>1?'s':''} due today${dt.length===1?': <b>'+esc(dt[0].title)+'</b>':''}.`,[A('person','Open plan',id)]);
+      const lt=ts.filter(t=>isLate(id,t)&&!t.recur);
+      if(lt.length)add('warn',`${nm} is behind on ${lt.length} task${lt.length>1?'s':''}.`,[A('person','Open plan',id),A('replan','Re-plan',id)]);
+      const bt=busyTill(ts,cc),seg=segs(now,cc.base);
+      if(seg.some(([a,b])=>now>=a&&now<b)&&(!bt||bt<=now)&&!running(id))add('info',`${nm} is free now: nothing planned.`,[A('assign','Assign a task',id,'','dark')]);
+      const ur=ts.filter(t=>t.priority==='urgent'&&t.status==='todo'&&parseDT(t.start)<=now);
+      if(ur.length)add('warn',`Urgent task for ${nm} not started yet: <b>${esc(ur[0].title)}</b>.`,[A('person','Open plan',id)]);
+    }
+    let seen=0;try{seen=+(localStorage.getItem(seenKey)||0)}catch(e){}
+    const ups=[];for(const id of memberIds())if(id!==me)for(const t of tasksOf(id))for(const l of t.log||[])if(l.by==='Self'&&+parseDT(l.t)>seen&&(now-parseDT(l.t))<2*864e5&&!/^(Started|Paused|Marked done|Added|Reopened|Skipped|Put on hold)/.test(l.text))ups.push({id,t,l});
+    ups.sort((a,b)=>String(b.l.t).localeCompare(String(a.l.t))).slice(0,5).forEach(u=>add('info',`<b>${esc(nameOf(u.id))}</b> on ${esc(u.t.title)} (${esc(fT(parseDT(u.l.t)))}): “${esc(u.l.text.slice(0,140))}”`,[A('task','Open',u.id,u.t.id)],'up'));
+  }
+  const rank={urgent:0,warn:1,info:2,good:3};out.sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
+  if(!out.some(x=>x.lvl!=='info'))out.unshift({lvl:'good',html:'You’re all caught up. Nothing is late or due soon.',acts:[]});
+  return out;
+}
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function drawAssistant(A){
+  A=A||assistantItems();const n=A.filter(x=>x.lvl==='urgent'||x.lvl==='warn').length;
+  const first=(S.names[S.me]||nameOf(S.me)||'').split(' ')[0];
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  $('#asst').innerHTML=`<div class="ah"><div style="flex:1"><b>${esc(greet())}${first?', '+esc(first):''}.</b><span class="small mut">${n?n+' thing'+(n>1?'s need':' needs')+' your attention.':'Here’s where things stand.'}</span></div><button class="btn sm ghost" data-a="asst-close" aria-label="Close assistant">Close</button></div>
+  ${A.map(x=>`<div class="ai ${x.lvl}"><i></i><div><div>${x.html}</div>${x.acts.length?`<div class="row">${x.acts.map(b=>`<button class="btn sm ${b.cls||'ghost'}" data-a="${b.a==='person'?'person':b.a}" data-p="${esc(b.p||'')}" data-t="${esc(b.t||'')}" data-from="asst">${esc(b.l)}</button>`).join('')}</div>`:''}</div></div>`).join('')}
+  <div class="af">${perm==='default'?`<button class="btn sm dark" data-a="notify-on">Turn on pop-up reminders</button><br><span>Get a pop-up before each task, routine and deadline while the tracker is open.</span>`:perm==='granted'?'Pop-up reminders are on while the tracker is open.':'Reminders also show here and as messages at the bottom of the screen.'}</div>`;
+}
+function openAssistant(){const p=$('#asst');p.hidden=false;drawAssistant();if(S.owner)try{localStorage.setItem(seenKey,String(Date.now()))}catch(e){}}
+// Once a minute: pop a reminder for things starting now / soon (each only once).
+function assistantTick(){
+  if(!S.authed||!S.members[S.me])return;
+  const now=new Date(),today=ymd(now);let done={};try{done=JSON.parse(localStorage.getItem('twt_rem_'+S.me)||'{}')}catch(e){}
+  if(done.day!==today)done={day:today};
+  const fire=(key,title,body)=>{if(done[key])return;done[key]=1;toast(title+(body?': '+body:''));try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body,tag:key})}catch(e){}};
+  const c=cal(S.me);
+  for(const t of tasksOf(S.me)){
+    if(!isOpen(t))continue;const st=parseDT(t.start),m=(st-now)/60000;
+    if(ymd(st)===today&&m<=10&&m>-2)fire('s'+t.id,t.recur?'Routine now':'Next task',t.title+' at '+fT(st));
+    if(t.due===today&&!t.recur)fire('d'+t.id,'Due today',t.title);
+  }
+  if(!S.asstShown){S.asstShown=1;let last='';try{last=localStorage.getItem('twt_brief_'+S.me)||''}catch(e){}
+    if(last!==today){try{localStorage.setItem('twt_brief_'+S.me,today)}catch(e){}openAssistant()}}
+  try{localStorage.setItem('twt_rem_'+S.me,JSON.stringify(done))}catch(e){}
+}
+
 /* ---------- team actions ---------- */
 function readHours(id){
   const days=[...document.querySelectorAll('#dy-'+CSS.escape(id)+' input:checked')].map(i=>+i.value);
@@ -955,6 +1130,8 @@ async function doLogout(){const t=S.token;S.token=null;S.members={};S.tasks={};S
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,p=b.dataset.p,t=b.dataset.t;
+  if(b.dataset.from==='asst'&&!['start','done','skip','pause'].includes(a))$('#asst').hidden=true;
+  if(S.mctx&&S.mctx.kind==='more'&&(a==='nav'||a==='mypin'||a==='logout'))closeModal();
   if(a!=='mdel')S.confirmDel=null;if(a!=='rdel')S.confirmR=null;if(a!=='tdel')S.confirmT=null;
   switch(a){
     case 'nav':S.dirty=false;S.view=b.dataset.v;if(S.view==='person')S.pid=S.me;if(b.dataset.v==='schedule')S.focus=dayStart(new Date());render();scrollTo(0,0);break;
@@ -974,6 +1151,11 @@ document.addEventListener('click',e=>{
     case 'msave':S.dirty=false;saveMember(p);break;
     case 'mdel':if(S.confirmDel===p){db.doc('members/'+p).delete().then(()=>toast('Removed from the team')).catch(fail);S.confirmDel=null}else{S.confirmDel=p;b.textContent='Tap again to remove'}break;
     case 'padd':addPerson();break;
+    case 'asst':{const pnl=$('#asst');if(pnl.hidden)openAssistant();else pnl.hidden=true;break}
+    case 'asst-close':$('#asst').hidden=true;break;
+    case 'more':moreSheet();break;
+    case 'notify-on':try{Notification.requestPermission().then(()=>drawAssistant())}catch(e){}break;
+    case 'hrs':{const i=$('#a-hrs');if(i){i.value=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));previewAssign()}break}
     case 'radd':routineModal(null);break;
     case 'repfor':S.rf.who=S.owner?p:S.me;S.view='reports';S.pdf=null;render();scrollTo(0,0);break;
     case 'redit':routineModal(p);break;
@@ -1005,6 +1187,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.closest('#rf'))routineFormSync();if(e.target.id==='rp-p'){S.rf.period=e.target.value;const c=$('#rp-c');if(c)c.style.display=e.target.value==='custom'?'grid':'none'}if(S.view==='team'&&e.target.closest('#main'))S.dirty=true;if(e.target.closest('#af'))previewAssign()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 setInterval(()=>{if(!document.hidden)pull()},45000);
+setInterval(()=>{try{assistantTick()}catch(e){}},60000);
 setInterval(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#main').contains(a)))render();else $('#clock').textContent=fDT(new Date())},60000);
 }
 </script>
