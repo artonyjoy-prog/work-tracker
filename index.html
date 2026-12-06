@@ -162,6 +162,24 @@ input.t{min-height:40px;padding:6px 8px;border:1.5px solid var(--line);backgroun
  .toast{bottom:auto;top:12px}
 }
 @media(prefers-reduced-motion:no-preference){.asst{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(12px);opacity:0}}}
+/* projects */
+.pg{min-width:760px;position:relative;--lc:280px;border-top:3px solid var(--ink)}
+.pg-r{display:grid;grid-template-columns:var(--lc) minmax(0,1fr);border-bottom:1px solid var(--line);min-height:36px}
+.pg-l{padding:6px 10px 6px 0;font-size:14px;line-height:1.25}.pg-l small{display:block;color:var(--mut);font-size:12px}
+.pg-t{position:relative}.pg-ru .pg-t{height:40px}
+.pg-tk{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:12px;padding-left:4px;color:var(--mut);white-space:nowrap;line-height:1.3}.pg-tk b{color:var(--ink)}
+.pg-lane{font-weight:800;padding:12px 0 6px;border-bottom:2px solid var(--ink)}
+.pg-b{position:absolute;top:9px;height:18px;background:#9a948c;overflow:hidden}.pg-b.cr{background:var(--red)}.pg-b i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.pg-fl{position:absolute;top:17px;border-top:2px dotted #9a948c}
+.pg-ms{position:absolute;top:10px;width:15px;height:15px;background:var(--ink);transform:translateX(-7px) rotate(45deg)}
+.pg-now{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);pointer-events:none;z-index:2}.pg-now span{position:absolute;left:4px;top:2px;font-size:12px;font-weight:700;color:var(--red);background:var(--bg);padding:0 3px}
+.pg-key{display:inline-block;width:18px;height:9px;margin-right:6px;vertical-align:middle}
+.pe td{padding:6px 6px 6px 0;vertical-align:middle}.pe input.t,.pe select.t{min-height:38px}
+.rc{min-width:860px}.rc th.c,.rc td.c{text-align:center;width:62px;padding:4px 2px}.rc th.c small{display:block;font-weight:400;font-size:11px;line-height:1.2;white-space:normal}
+.rc tr.g td{font-weight:800;background:var(--soft);border-bottom:2px solid var(--ink)}
+.rk{min-width:42px;height:32px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:13px;cursor:pointer}
+.rk.kA,.rk.kX{background:var(--red);border-color:var(--red);color:#fff}.rk.kR{background:var(--ink);border-color:var(--ink);color:var(--bg)}.rk.kC{border-color:var(--ink)}.rk.kI{color:var(--mut)}
+@media(max-width:600px){.pg{--lc:150px;min-width:620px}.pg-l{font-size:13px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -385,6 +403,7 @@ function localApply(op,path,data){
   S.cc={};
   const s=path.split('/');
   if(s[0]==='off'){const i=S.off.findIndex(x=>x.id===s[1]);if(op==='delete'){if(i>=0)S.off.splice(i,1)}else{const v={...data,id:s[1]};if(i>=0)S.off[i]=v;else S.off.push(v)}return}
+  if(s[0]==='proj'){S.projects=S.projects||[];const i=S.projects.findIndex(x=>x.id===s[1]);if(op==='delete'){if(i>=0)S.projects.splice(i,1)}else{const v={...data,id:s[1]};if(i>=0)S.projects[i]=v;else S.projects.push(v)}return}
   if(s[0]==='recur'){const i=S.recur.findIndex(x=>x.id===s[1]);if(op==='delete'){if(i>=0)S.recur.splice(i,1)}else{const v={...data,id:s[1]};if(i>=0)S.recur[i]=v;else S.recur.push(v)}return}
   if(s[0]==='work'){const uid=s[1],tid=s[3],arr=S.tasks[uid]||(S.tasks[uid]=[]),i=arr.findIndex(t=>t.id===tid);
     if(op==='delete'){if(i>=0)arr.splice(i,1)}else if(op==='create'){if(i<0)arr.push({...data,id:tid})}else if(op==='set'){const t={...data,id:tid};if(i>=0)arr[i]=t;else arr.push(t)}else if(i>=0)arr[i]={...arr[i],...data}}
@@ -402,7 +421,7 @@ async function flush(){
   catch(e){inflight=false;S.saving=false;queue=[];fail(e)}
 }
 function applyView(v){
-  S.me=v.me.id;S.owner=!!v.me.isManager;S.names[S.me]=v.me.name;S.members=v.people||{};S.tasks=v.tasks||{};S.recur=v.recur||[];S.off=v.off||[];S.cc={};S.url=BACKEND?location.origin+location.pathname:(v.url||S.url);S.note='';
+  S.me=v.me.id;S.owner=!!v.me.isManager;S.names[S.me]=v.me.name;S.members=v.people||{};S.tasks=v.tasks||{};S.recur=v.recur||[];S.off=v.off||[];S.projects=v.projects||[];S.cc={};S.url=BACKEND?location.origin+location.pathname:(v.url||S.url);S.note='';
   for(const id in S.members)if(!S.tasks[id])S.tasks[id]=[];
   render();
 }
@@ -494,11 +513,12 @@ function render(){
   if(!S.authed){nav.innerHTML='';chrome(false);m.innerHTML=S.fatal?`<div class="panel"><h2>Can’t open the tracker</h2><p>${esc(S.fatal)}</p></div>`:vLogin();return}
   const acct=`<button data-a="mypin">Change PIN</button><button data-a="logout">Log out</button>`;
   if(S.owner){
-    const it=[['overview','Overview'],['schedule','Schedule'],['tasks','All tasks'],['routines','Routines'],['holidays','Holidays & leave'],['reports','Reports'],['team','Team & hours']];
-    nav.innerHTML=it.map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')+(S.view==='person'?`<button class="on">${esc(nameOf(S.pid))}</button>`:'')+acct;
+    const it=[['overview','Overview'],['schedule','Schedule'],['projects','Projects'],['tasks','All tasks'],['routines','Routines'],['holidays','Holidays & leave'],['reports','Reports'],['team','Team & hours']];
+    nav.innerHTML=it.map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')+(S.view==='person'?`<button class="on">${esc(nameOf(S.pid))}</button>`:'')+(S.view==='project'&&pjOf(S.pjid)?`<button class="on">${esc(pjOf(S.pjid).name)}</button>`:'')+acct;
   }else nav.innerHTML=[['person','My work'],['routines','Routines'],['holidays','Holidays'],['reports','Report']].map(([k,l])=>`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')+acct;
   chrome(true);
   if(S.view==='team'&&S.dirty&&m.querySelector('#pa-n'))return; // don't wipe half-typed team edits
+  if(S.view==='project'&&S.pdirty&&m.contains(document.activeElement))return;
   S.dirty=false;
   const note=S.note?`<div class="note">${esc(S.note)}</div>`:'';
   let h='';
@@ -509,6 +529,8 @@ function render(){
   else if(S.view==='routines')h=vRoutines();
   else if(S.view==='holidays')h=vHolidays();
   else if(S.view==='reports')h=vReports();
+  else if(S.view==='projects')h=vProjects();
+  else if(S.view==='project')h=vProject();
   else h=vPerson(S.pid);
   const keep=document.activeElement&&m.contains(document.activeElement)&&document.activeElement.id;
   m.innerHTML=note+h;
@@ -1084,7 +1106,7 @@ function chrome(on){
   const items=S.owner?[['overview','Home',IC.home],['schedule','Schedule',IC.cal],['+','',IC.plus],['tasks','Tasks',IC.list],['more','More',IC.more]]
                      :[['person','My work',IC.home],['routines','Routines',IC.cal],['+','',IC.plus],['reports','Report',IC.rep],['more','More',IC.more]];
   bn.innerHTML=items.map(([k,l,ic])=>k==='+'?`<button class="plus" data-a="assign" ${S.owner?'':`data-p="${esc(S.me)}"`} aria-label="${S.owner?'Assign a task':'Add my task'}">${ic}</button>`
-    :k==='more'?`<button data-a="more" class="${['routines','reports','team','holidays'].includes(S.view)&&S.owner||S.view==='holidays'?'on':''}">${ic}<span>${l}</span></button>`
+    :k==='more'?`<button data-a="more" class="${['routines','reports','team','holidays','projects','project'].includes(S.view)&&S.owner||S.view==='holidays'?'on':''}">${ic}<span>${l}</span></button>`
     :`<button data-a="nav" data-v="${k}" class="${S.view===k?'on':''}">${ic}<span>${l}</span></button>`).join('');
   const A=assistantItems(),n=A.filter(x=>x.lvl==='urgent'||x.lvl==='warn').length;
   ab.hidden=false;ab.innerHTML=IC.ast+(n?`<span class="bd">${n}</span>`:'');
@@ -1092,7 +1114,7 @@ function chrome(on){
   if(!$('#asst').hidden)drawAssistant(A);
 }
 function moreSheet(){
-  const it=S.owner?[['routines','Routines'],['holidays','Holidays & leave'],['reports','Reports'],['team','Team & hours'],['mypin','Change PIN'],['logout','Log out']]:[['holidays','Holidays & leave'],['mypin','Change PIN'],['logout','Log out']];
+  const it=S.owner?[['projects','Projects'],['routines','Routines'],['holidays','Holidays & leave'],['reports','Reports'],['team','Team & hours'],['mypin','Change PIN'],['logout','Log out']]:[['holidays','Holidays & leave'],['mypin','Change PIN'],['logout','Log out']];
   S.mctx={kind:'more'};
   openModal(`<h4>More</h4><div class="sheet" style="margin-top:10px">${it.map(([k,l])=>k==='mypin'||k==='logout'?`<button data-a="${k}">${l}</button>`:`<button data-a="nav" data-v="${k}">${l}</button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn ghost" data-a="close">Close</button></div>`);
 }
@@ -1241,6 +1263,367 @@ function pinModal(){
 async function doLogout(){const t=S.token;S.token=null;S.members={};S.tasks={};S.justAdded=null;store.set(TOKEN_KEY,null);S.authed=false;S.boot=null;try{await API('logout',t)}catch(e){}bootLogin()}
 
 
+
+/* ---------- projects: programme (Gantt), roles & RACI, push to schedules, client export ---------- */
+const PJ_ROLES=[['MG','Management'],['PM','Project manager'],['DE','Design & engineering'],['QS','Estimation & procurement'],['FP','Factory production'],['QC','QA / QC'],['SE','Site engineer'],['MEP','MEP coordinator'],['LG','Logistics & crane'],['CL','Client / consultant']];
+const PJ_LANES={D:'Design & approvals',F:'Factory fabrication',C:'Civil & foundation',I:'Site integration',K:'Commercial & control (responsibility only)'};
+const PJ_ST={planning:'Planning',active:'In progress',hold:'On hold',done:'Completed'};
+// id, lane, name, working days (at 4 modules), scales with modules, after (FS; ID:s8 = 8 days after start), RACI (role order above), effort h/day for the Responsible person
+const PJ_TPL={modular:[
+['D1','D','Kick-off & design freeze',3,0,'','ARRCIIIC-C',3],
+['D2','D','GFC architectural & structural drawings',9,0,'D1','IARCC-CC-C',6],
+['D3','D','Module shop drawings & BoM',8,0,'D2','-ARRCC-C--',6],
+['D4','D','Foundation interface drawing (base plates, anchor bolts, MEP stub-outs)',4,0,'D2','-AR-C-CR-I',4],
+['D5','D','Client / statutory approval of GFC',6,0,'D2','CAR---II-R',1],
+['G1','D','Gate: GFC & shop drawings approved',0,0,'D3,D5','IARIIIII-C',1],
+['G2','D','Gate: interface drawing frozen',0,0,'D4','-AR-C-CC-I',1],
+['F1','F','Material procurement (steel, panels, insulation, MEP items)',15,0,'G1','ACCRCC-CI-',2],
+['F2','F','Frame cutting, jigging & welding',12,1,'F1:s8','-IC-XC----',1.5],
+['F3','F','Frame QC, painting / galv touch-up',5,1,'F2','-I--RA----',1.5],
+['F4','F','Floor deck & insulated roof',8,1,'F3','-IC-XC----',1.5],
+['F5','F','Wall panels, doors & windows',8,1,'F4:s4','-IC-XC----',1.5],
+['F6','F','MEP first fix in factory',6,1,'F5:s3','-IC-AC-R--',2],
+['F7','F','Internal finishes',8,1,'F6','-IC-XC----',1.5],
+['F8','F','MEP second fix & factory tests (IR, pressure)',4,1,'F7','-I--CA-R--',3],
+['F9','F','Gate: factory acceptance test (FAT)',1,0,'F8','IAC-RRIRIC',4],
+['F10','F','Protection, loading & transport',3,0,'F9,G4','IA--RCI-RI',2],
+['C1','C','Site survey & soil investigation',6,0,'D1','-AC---R--I',3],
+['C2','C','Foundation design & approval',6,0,'C1,G2','-ARC--C--C',4],
+['C3','C','Site clearance & setting out',3,0,'C1','-I----X---',3],
+['C4','C','Excavation',4,0,'C2,C3','-I---CX---',2],
+['C5','C','PCC, footing reinforcement & concrete',8,0,'C4','-IC--CX---',2],
+['C6','C','Underground MEP: drains, water, earth pits, sleeves',6,0,'C5:s4,G2','-I---CAR--',2],
+['C7','C','Plinth beams / pedestals with cast-in anchor bolts',7,0,'C5,G2','-IC-CCXC--',2],
+['C8','C','Curing & backfill',10,0,'C7','-I---CX---',1],
+['C9','C','Level & anchor-bolt survey (±3 mm)',2,0,'C8','-IC-CAR---',4],
+['C10','C','Crane hardstand, access road & utility points',5,0,'C8:s2','-A----RRCI',2],
+['G4','C','Gate: site readiness sign-off',0,0,'C6,C9,C10','IA--IRRRCI',1],
+['I1','I','Crane lift & module placement',2,1,'F10','IAC-CCR-RI',6],
+['I2','I','Module stitching, bolting & weather seal',4,1,'I1','-IC-RCA---',4],
+['I3','I','MEP interconnection & utility hook-up',5,0,'I2:s2','-I---CCX-I',4],
+['I4','I','External finishes & joint covers',5,0,'I2','-I--CCX---',3],
+['I5','I','Testing & commissioning',3,0,'I3,I4','IAC--RCR-C',4],
+['I6','I','Snagging & handover',4,0,'I5','CACRCRRR-C',4],
+['K1','K','Weekly factory–site coordination meeting',0,0,'','IACCRCRRCI',0],
+['K2','K','Variations & change orders',0,0,'','ARCRI-II-C',0],
+['K3','K','Stage billing & collections',0,0,'','AC-R--I--I',0],
+['K4','K','Site safety (HSE) & permits to work',0,0,'','IA---CRRRI',0],
+['K5','K','Quality NCR closure (factory & site)',0,0,'','ICC-RARR-I',0]],
+blank:[
+['D1','D','Design & approvals',10,0,'','-AR------C',4],
+['F1','F','Factory fabrication',20,1,'D1','-I--XC----',2],
+['C1','C','Foundation works',20,0,'D1','-I----X---',2],
+['I1','I','Installation & handover',10,0,'F1,C1','-A----R---',4]]};
+const pjLine=a=>({id:a[0],ln:a[1],n:a[2],d:a[3],sc:!!a[4],dp:a[5],r:a[6],eh:a[7],ms:a[3]===0&&a[1]!=='K'});
+const pjOf=id=>(S.projects||[]).find(p=>p.id===id);
+const pjSave=pj=>db.doc('proj/'+pj.id).set(pj);
+const pjCompany=()=>store.get('twt_company')||(/desinnova/i.test(location.pathname)?'Desinnova Pvt. Ltd.':'SmarDhomes Pvt. Ltd.');
+const roleIdx=c=>PJ_ROLES.findIndex(r=>r[0]===c);
+const pjWho=(pj,i)=>{const c=PJ_ROLES[i][0],id=pj.roles&&pj.roles[c];return id&&S.members[id]?nameOf(id):(pj.ext&&pj.ext[c])||''};
+const pjMember=(pj,i)=>{const id=pj.roles&&pj.roles[PJ_ROLES[i][0]];return id&&S.members[id]?id:''};
+
+// Programme maths: working-day calendar (project week, minus full-day holidays for everyone), forward/backward pass, critical path.
+function pjCalc(pj){
+  const f=Math.max(.5,.4+.15*(+pj.mods||4));
+  const L=(pj.lines||[]).filter(l=>l.ln!=='K').map(l=>({...l,dd:l.sc&&l.d?Math.max(1,Math.round(l.d*f)):+l.d||0}));
+  const ix={};L.forEach(l=>ix[l.id]=l);
+  L.forEach(l=>{l.deps=String(l.dp||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [id,q]=x.split(':'),m=/^(s)?\+?(-?\d+)?$/.exec((q||'').trim())||[];return{id:id.trim(),ss:!!m[1],lag:+(m[2]||0)}}).filter(p=>ix[p.id]&&p.id!==l.id)});
+  const order=[],st={},vis=l=>{if(st[l.id]===2)return;if(st[l.id]===1){l.loop=1;return}st[l.id]=1;l.deps=l.deps.filter(p=>{if(st[p.id]===1){l.loop=1;return false}vis(ix[p.id]);return true});st[l.id]=2;order.push(l)};
+  L.forEach(vis);
+  order.forEach(l=>{l.es=0;l.deps.forEach(p=>{const o=ix[p.id];l.es=Math.max(l.es,p.ss?o.es+p.lag:o.ef+p.lag)});l.es=Math.max(0,l.es);l.ef=l.es+l.dd});
+  const end=order.length?Math.max(...order.map(l=>l.ef)):0;
+  order.forEach(l=>l.lf=end);
+  for(const l of [...order].reverse()){l.ls=l.lf-l.dd;l.deps.forEach(p=>{const o=ix[p.id];o.lf=Math.min(o.lf,p.ss?l.ls-p.lag+o.dd:l.ls-p.lag)})}
+  order.forEach(l=>{l.ls=l.lf-l.dd;l.fl=l.ls-l.es;l.cr=l.fl<=0});
+  const hol=new Set();for(const o of S.off||[])if(o.who==='all'&&!o.half){const a=parseDT(o.from),b=parseDT(o.to||o.from);for(let d=a,i=0;a&&b&&d<=b&&i<400;d=addDays(d,1),i++)hol.add(ymd(d))}
+  const wd=[],t0=parseDT(pj.start)||dayStart(new Date());
+  for(let k=0;wd.length<end+2&&k<4000;k++){const d=addDays(t0,k),w=d.getDay();if(w!==0&&!(pj.week==5&&w===6)&&!hol.has(ymd(d)))wd.push(d)}
+  order.forEach(l=>{l.sd=wd[l.es];l.fd=l.dd?wd[l.ef-1]:wd[Math.max(l.es-1,0)];l.lfd=l.lf>l.ef?wd[l.lf-1]:l.fd});
+  const fin=order.reduce((m,l)=>l.fd&&(!m||l.fd>m)?l.fd:m,null);
+  return {L:order,ix,end,wd,t0,fin,hol};
+}
+function pjProgress(pj){
+  const by={};let T=0,D=0;
+  for(const id in S.tasks)for(const t of S.tasks[id])if(t.pj===pj.id&&t.status!=='skip'){const h=+t.est||+t.hours||0,x=by[t.pl]||(by[t.pl]={t:0,d:0,n:0});x.t+=h;x.n++;T+=h;if(t.status==='done'){x.d+=h;D+=h}}
+  return {by,pct:T?Math.round(D/T*100):null,n:Object.values(by).reduce((s,x)=>s+x.n,0)};
+}
+
+/* views */
+function vProjects(){
+  const P=(S.projects||[]).slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||String(b.start).localeCompare(String(a.start)));
+  const card=pj=>{const c=pjCalc(pj),pr=pjProgress(pj),wk=c.fin?Math.ceil(((c.fin-c.t0)/864e5+1)/7):0;
+    return `<tr><td><button class="nm" data-a="pjopen" data-p="${esc(pj.id)}">${esc(pj.name)}</button><div class="tiny mut">${esc([pj.code,pj.client,pj.location].filter(Boolean).join(' · '))}</div></td>
+    <td><span class="chip ${pj.status==='active'?'c-doing':pj.status==='done'||pj.status==='hold'?'c-done':'c-todo'}">${PJ_ST[pj.status]||'Planning'}</span></td>
+    <td class="n">${esc(fD(parseDT(pj.start)))}</td><td class="n">${c.fin?esc(fD(c.fin)):'–'}</td><td class="n">${wk?wk+' wk':'–'}</td>
+    <td style="min-width:110px">${pr.pct==null?`<span class="tiny mut">${pj.pushedAt?'No tasks':'Not on schedules yet'}</span>`:`<div class="bar"><i style="width:${pr.pct}%"></i></div><span class="tiny mut">${pr.pct}% of ${pr.n} tasks</span>`}</td></tr>`};
+  return `<div class="row"><h2 style="margin:0">Projects</h2><span class="sp"></span><button class="btn red" data-a="pjnew">+ New project</button></div>
+  <p class="mut" style="max-width:70ch">Plan each project as a phased programme, name who does what, then send the tasks straight onto your team’s schedules. Every plan can be exported as a document for the client.</p>
+  ${P.length?`<div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Status</th><th class="n">Start</th><th class="n">Handover</th><th class="n">Length</th><th>Progress</th></tr></thead><tbody>${P.map(card).join('')}</tbody></table></div>`
+  :`<div class="panel"><h3 style="margin-top:0">No projects yet</h3><p>Start one from the modular template (design, factory fabrication and civil foundation in parallel, then site integration) or from a blank plan.</p><button class="btn dark" data-a="pjnew">Create the first project</button></div>`}`;
+}
+function vProject(){
+  const pj=pjOf(S.pjid);if(!pj){S.view='projects';return vProjects()}
+  const c=pjCalc(pj),pr=pjProgress(pj),tab=S.pjtab||'plan';
+  const gate=c.L.filter(l=>l.ms||/^gate/i.test(l.n));
+  const sf=c.ix.G4?c.ix.G4.fl:null,wk=c.fin?Math.ceil(((c.fin-c.t0)/864e5+1)/7):0;
+  const unm=PJ_ROLES.filter((r,i)=>!pjMember(pj,i)&&(pj.lines||[]).some(l=>l.ln!=='K'&&'RX'.includes(l.r[i]))).map(r=>r[1]);
+  let h=`<div id="pjv"><div class="row"><button class="btn sm ghost" data-a="nav" data-v="projects">← All projects</button><span class="sp"></span>
+  <button class="btn sm" data-a="pjedit">Project details</button><button class="btn sm dark" data-a="pjexport">Export for client</button><button class="btn sm red" data-a="pjpush">${pj.pushedAt?'Update team schedules':'Add to team schedules'}</button></div>
+  <h2 style="margin-top:14px">${esc(pj.name)}</h2><p class="mut" style="margin:0">${esc([pj.code,pj.client,pj.location,PJ_ST[pj.status]].filter(Boolean).join(' · '))}${pj.pushedAt?` · on schedules since ${esc(fD(parseDT(pj.pushedAt)))}`:''}</p>
+  <div class="sumrow"><div><b>${c.fin?esc(fD(c.fin)):'–'}</b><span class="tiny mut">Handover · ${wk} weeks</span></div><div><b>${c.L.filter(l=>l.cr).length}</b><span class="tiny mut">critical activities</span></div><div><b>${sf==null?gate.length:sf+'d'}</b><span class="tiny mut">${sf==null?'gates':'civil float before site-ready gate'}</span></div><div><b>${pr.pct==null?'–':pr.pct+'%'}</b><span class="tiny mut">${pr.pct==null?'not on schedules yet':'of scheduled work done'}</span></div></div>
+  ${unm.length?`<div class="note">No team member is set for: <b>${esc(unm.join(', '))}</b>. Their work goes to the Accountable person instead, or is left off the schedules. Set people under <button class="nm" data-a="pjtab" data-v="raci">Roles &amp; RACI</button>.</div>`:''}
+  <div class="seg" role="tablist" style="margin:6px 0 14px">${[['plan','Gantt'],['prog','Edit programme'],['raci','Roles & RACI']].map(([k,l])=>`<button data-a="pjtab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  if(tab==='plan')h+=pjGantt(pj,c,pr);else if(tab==='prog')h+=pjEditor(pj,c);else h+=pjRaci(pj);
+  return h+'</div>';
+}
+function pjGantt(pj,c,pr){
+  if(!c.L.length)return `<p class="mut">No activities yet. Add them under Edit programme.</p>`;
+  const span=(c.fin-c.t0)/864e5+3,pct=d=>((d-c.t0)/864e5/span*100).toFixed(3),narrow=innerWidth<720;
+  let tk='';for(let k=0,w=1;k<span;k+=7,w++){if(narrow&&w%2==0)continue;tk+=`<div class="pg-tk" style="left:${(k/span*100).toFixed(3)}%"><b>W${w}</b><br>${esc(addDays(c.t0,k).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</div>`}
+  let h=`<div class="tiny mut row" style="gap:16px;margin-bottom:6px"><span><i class="pg-key" style="background:var(--red)"></i>Critical path</span><span><i class="pg-key" style="background:#9a948c"></i>Has float</span><span><i class="pg-key" style="background:var(--ink)"></i>Done on schedules</span><span>◆ Gate</span></div>
+  <div class="scroll"><div class="pg"><div class="pg-r pg-ru"><div></div><div class="pg-t">${tk}</div></div>`;
+  for(const ln of ['D','F','C','I']){const rows=c.L.filter(l=>l.ln===ln).sort((a,b)=>a.es-b.es||a.ef-b.ef);if(!rows.length)continue;
+    h+=`<div class="pg-lane">${PJ_LANES[ln]}</div>`;
+    for(const l of rows){const g=pr.by[l.id],p=g&&g.t?Math.round(g.d/g.t*100):null;
+      const when=l.dd?`${l.dd}d · ${fD(l.sd)} – ${fD(l.fd)}`:fD(l.fd);
+      let bar;
+      if(!l.dd)bar=`<div class="pg-ms" style="left:${pct(+l.fd+864e5)}%" title="${esc(l.n)}"></div>`;
+      else{const a=pct(+l.sd),b=pct(+l.fd+864e5);bar=`<div class="pg-b${l.cr?' cr':''}" style="left:${a}%;width:${(b-a).toFixed(3)}%" title="${esc(l.n+': '+when)}">${p?`<i style="width:${p}%"></i>`:''}</div>`+(l.fl>0?`<div class="pg-fl" style="left:${b}%;width:${(pct(+l.lfd+864e5)-b).toFixed(3)}%"></div>`:'')}
+      const who=[...l.r].map((x,i)=>'AX'.includes(x)?pjWho(pj,i):'').filter(Boolean)[0];
+      h+=`<div class="pg-r"><div class="pg-l">${esc(l.n)}${l.loop?' <span class="chip c-late">loop</span>':''}<small>${esc(when)}${l.fl>0?' · float '+l.fl+'d':''}${who?' · A: '+esc(who):''}${p!=null?' · '+p+'% done':''}</small></div><div class="pg-t">${bar}</div></div>`}}
+  const now=Date.now();if(now>+c.t0&&now<+c.fin+864e5)h+=`<div class="pg-now" style="left:calc(var(--lc) + (100% - var(--lc)) * ${pct(dayStart(new Date()))/100})"><span>Today</span></div>`;
+  return h+`</div></div><p class="tiny mut">Working days: ${pj.week==5?'Mon–Fri':'Mon–Sat'}${c.hol.size?', skipping holidays set for everyone':''}. Tasks of ${+pj.mods||4} modules: factory durations scale with module count.</p>`;
+}
+function pjEditor(pj,c){
+  const row=l=>{const k=c.ix[l.id];return `<tr><td class="tiny"><b>${esc(l.id)}</b></td>
+  <td><input class="t" data-pj="n" data-l="${esc(l.id)}" id="pe-n-${esc(l.id)}" value="${esc(l.n)}" aria-label="Activity"></td>
+  <td><select class="t" data-pj="ln" data-l="${esc(l.id)}" id="pe-ln-${esc(l.id)}" aria-label="Phase">${Object.keys(PJ_LANES).map(k=>`<option value="${k}" ${l.ln===k?'selected':''}>${esc(PJ_LANES[k].split(' (')[0])}</option>`).join('')}</select></td>
+  <td><input class="t" type="number" min="0" max="400" data-pj="d" data-l="${esc(l.id)}" id="pe-d-${esc(l.id)}" value="${+l.d||0}" style="width:5em" aria-label="Working days"></td>
+  <td style="text-align:center"><input type="checkbox" data-pj="sc" data-l="${esc(l.id)}" id="pe-sc-${esc(l.id)}" ${l.sc?'checked':''} aria-label="Scales with modules" style="width:20px;height:20px;accent-color:var(--red)"></td>
+  <td><input class="t" data-pj="dp" data-l="${esc(l.id)}" id="pe-dp-${esc(l.id)}" value="${esc(l.dp||'')}" placeholder="Start" style="width:8em" aria-label="After"></td>
+  <td><input class="t" type="number" min="0" max="12" step="0.5" data-pj="eh" data-l="${esc(l.id)}" id="pe-eh-${esc(l.id)}" value="${+l.eh||0}" style="width:4.5em" aria-label="Hours per day"></td>
+  <td class="n tiny">${k?(k.dd?esc(fD(k.sd))+' – ':'')+esc(fD(k.fd)):'–'}${k&&k.cr?' <b style="color:var(--red)">crit</b>':''}</td>
+  <td><button class="btn sm ghost" data-a="pjldel" data-p="${esc(l.id)}" aria-label="Delete ${esc(l.id)}">✕</button></td></tr>`};
+  return `<p class="small mut" style="max-width:76ch"><b>Days</b> are working days. <b>After</b> lists what must finish first, e.g. <code>D2</code>, <code>C5,G2</code>; <code>F1:s8</code> means start 8 days after F1 starts. <b>h/day</b> is how many hours a day the responsible person spends on it; that sets the hours put on their schedule. A line with 0 days is a gate (sign-off).</p>
+  <div class="scroll"><table class="pe"><thead><tr><th>ID</th><th>Activity</th><th>Phase</th><th>Days</th><th>Scales</th><th>After</th><th>h/day</th><th class="n">Dates</th><th></th></tr></thead><tbody>
+  ${Object.keys(PJ_LANES).map(k=>{const r=(pj.lines||[]).filter(l=>l.ln===k);return `<tr><td colspan="9" style="padding-top:18px"><b>${esc(PJ_LANES[k])}</b> <button class="btn sm ghost" data-a="pjladd" data-v="${k}" style="margin-left:8px">+ Add line</button></td></tr>`+r.map(row).join('')}).join('')}
+  </tbody></table></div>`;
+}
+function pjRaci(pj){
+  const ids=memberIds();
+  const cnt=i=>{let a=0,r=0;for(const l of pj.lines||[]){if('AX'.includes(l.r[i]))a++;if('RX'.includes(l.r[i]))r++}return a+' A · '+r+' R'};
+  let h=`<h3 style="margin-top:4px">Who plays each role</h3><p class="small mut" style="max-width:72ch">Tasks go to the person in each role. Someone can hold several roles. Roles outside your team (client, transporter) can carry a name for the client document.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Team member</th><th>Or outside name</th><th class="n">Load</th></tr></thead><tbody>${PJ_ROLES.map((r,i)=>`<tr><td><b>${esc(r[1])}</b> <span class="tiny mut">${r[0]}</span></td>
+  <td><select class="t" data-pjr="${r[0]}" id="pr-${r[0]}"><option value="">Not in the team</option>${ids.map(id=>`<option value="${esc(id)}" ${pj.roles&&pj.roles[r[0]]===id?'selected':''}>${esc(nameOf(id))}${roleOf(id)?' · '+esc(roleOf(id)):''}</option>`).join('')}</select></td>
+  <td><input class="t" data-pjx="${r[0]}" id="px-${r[0]}" value="${esc((pj.ext&&pj.ext[r[0]])||'')}" placeholder="${i===9?'e.g. client name':'Name (optional)'}" ${pjMember(pj,i)?'disabled':''}></td><td class="n tiny">${cnt(i)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Responsibility matrix (RACI)</h3><p class="small mut">Tap a cell to change it: R does the work, A signs off (one per row), C is consulted, I is kept informed. A/R is both.</p>
+  <div class="scroll"><table class="rc"><thead><tr><th>Activity</th>${PJ_ROLES.map((r,i)=>`<th class="c" title="${esc(r[1])}">${r[0]}<small>${esc(pjWho(pj,i)||r[1])}</small></th>`).join('')}</tr></thead><tbody>`;
+  for(const k of Object.keys(PJ_LANES)){const rows=(pj.lines||[]).filter(l=>l.ln===k);if(!rows.length)continue;
+    h+=`<tr class="g"><td colspan="11">${esc(PJ_LANES[k])}</td></tr>`;
+    h+=rows.map(l=>{const nA=[...l.r].filter(x=>'AX'.includes(x)).length;return `<tr><td>${esc(l.id)} ${esc(l.n)}${nA!==1?` <span class="chip c-late">${nA?nA+' A':'no A'}</span>`:''}</td>${[...l.r].map((x,i)=>`<td class="c"><button data-a="pjrc" data-p="${esc(l.id)}" data-v="${i}" class="rk k${x==='-'?'0':x}" aria-label="${esc(l.id+' '+PJ_ROLES[i][1])}: ${x==='-'?'none':x}">${x==='-'?'':x==='X'?'A/R':x}</button></td>`).join('')}</tr>`}).join('')}
+  return h+`</tbody></table></div>`;
+}
+
+/* create / edit */
+function pjModal(pid){
+  const pj=pid?pjOf(pid):null,today=ymd(nextWork(addDays(dayStart(new Date()),1),DEF_HOURS));
+  S.mctx={kind:'pj',pid};
+  openModal(`<h4>${pj?'Project details':'New project'}</h4><form id="pjf">
+  <label class="f">Project name<input name="name" required value="${esc(pj?pj.name:'')}" placeholder="e.g. Modular clinic, Kasaragod"></label>
+  <div class="grid2"><label class="f">Client<input name="client" value="${esc(pj?pj.client:'')}"></label><label class="f">Site location<input name="location" value="${esc(pj?pj.location:'')}"></label></div>
+  <div class="grid2"><label class="f">Project / quote ref.<input name="code" value="${esc(pj?pj.code:'')}" placeholder="e.g. SMH/2026/QTN0901"></label><label class="f">Start date<input name="start" type="date" required value="${esc(pj?pj.start:today)}"></label></div>
+  <div class="grid2"><label class="f">Number of modules<input name="mods" type="number" min="1" max="60" value="${pj?pj.mods:4}"></label><label class="f">Working week<select name="week"><option value="6" ${!pj||pj.week!=5?'selected':''}>6 days (Mon–Sat)</option><option value="5" ${pj&&pj.week==5?'selected':''}>5 days (Mon–Fri)</option></select></label></div>
+  ${pj?`<div class="grid2"><label class="f">Status<select name="status">${Object.entries(PJ_ST).map(([k,l])=>`<option value="${k}" ${pj.status===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">Revision<input name="rev" value="${esc(pj.rev||'R0')}"></label></div>`
+  :`<label class="f">Start from</label>${[['modular','Modular / PPVC programme','Design, factory fabrication and civil foundation in parallel, then site integration. 34 activities, 4 gates and a full RACI.'],['blank','Blank plan','Four phases, one line each, to build up yourself.']].map(([k,l,d],i)=>`<label class="opt ${i?'':'on'}"><input type="radio" name="tpl" value="${k}" ${i?'':'checked'}><span><b>${l}</b><br><span class="small mut">${d}</span></span></label>`).join('')}`}
+  <label class="f">Prepared by (shown on client documents)<input name="company" value="${esc(pj?pj.company||pjCompany():pjCompany())}"></label>
+  <label class="f">Notes and assumptions for the client<textarea name="notes" placeholder="e.g. Programme assumes GFC approval within 6 working days and site access from week 3.">${esc(pj?pj.notes||'':'')}</textarea></label>
+  <div class="row" style="margin-top:18px"><button type="submit" class="btn dark">${pj?'Save':'Create project'}</button><button type="button" class="btn ghost" data-a="close">Cancel</button>${pj?`<span class="sp"></span><button type="button" class="btn ghost" data-a="pjdel">${S.confirmPj?'Tap again to delete':'Delete project'}</button>`:''}</div></form>`);
+}
+async function savePj(f){
+  const pid=S.mctx&&S.mctx.pid,old=pid?pjOf(pid):null;
+  if(!String(f.name||'').trim()){toast('Give the project a name.');return}
+  if(!f.start){toast('Pick the start date.');return}
+  store.set('twt_company',(f.company||'').trim());
+  const base={name:f.name.trim(),client:f.client||'',location:f.location||'',code:f.code||'',start:f.start,mods:+f.mods||4,week:+f.week||6,company:(f.company||'').trim(),notes:f.notes||''};
+  let pj;
+  if(old)pj={...old,...base,status:f.status||old.status,rev:f.rev||old.rev||'R0'};
+  else{
+    pj={...base,id:'pj'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),status:'planning',rev:'R0',roles:{},ext:{},createdAt:nowStamp(),lines:(PJ_TPL[f.tpl]||PJ_TPL.modular).map(pjLine)};
+    // best guess at who plays which role, from each person's job title
+    const guess=[['MG',/director|md\b|owner|business/i],['PM',/project|manager|execution/i],['DE',/design|architect|draft|engineer/i],['QS',/estimat|quantity|qs\b|procure|purchase/i],['FP',/factory|production|fabricat/i],['QC',/qa|qc|quality/i],['SE',/site|civil/i],['MEP',/mep|electric|plumb/i]];
+    for(const [k,re] of guess){const id=memberIds().find(i=>re.test(roleOf(i)));if(id)pj.roles[k]=id}
+    if(!pj.roles.MG)pj.roles.MG=S.me;if(!pj.roles.PM)pj.roles.PM=S.me;
+    if(f.client)pj.ext.CL=f.client;
+  }
+  await pjSave(pj);closeModal();S.view='project';S.pjid=pj.id;S.pjtab=old?S.pjtab:'raci';render();scrollTo(0,0);
+  toast(old?'Saved':'Project created. Check who plays each role, then add it to the schedules.');
+}
+function pjEditLine(id,k,v){
+  const pj=pjOf(S.pjid);if(!pj)return;const lines=(pj.lines||[]).map(l=>({...l}));const l=lines.find(x=>x.id===id);if(!l)return;
+  if(k==='d'||k==='eh')v=Math.max(0,+v||0);if(k==='sc')v=!!v;if(k==='n'&&!String(v).trim())return render();
+  l[k]=v;if(k==='d'||k==='ln')l.ms=+l.d===0&&l.ln!=='K';
+  pjSave({...pj,lines});
+}
+function pjAddLine(ln){
+  const pj=pjOf(S.pjid);if(!pj)return;const used=new Set((pj.lines||[]).map(l=>l.id));let n=1;while(used.has(ln+n))n++;
+  const prev=(pj.lines||[]).filter(l=>l.ln===ln).pop();
+  pjSave({...pj,lines:[...(pj.lines||[]),{id:ln+n,ln,n:'New activity',d:ln==='K'?0:5,sc:false,dp:prev&&ln!=='K'?prev.id:'',r:'-A----R---',eh:ln==='K'?0:2,ms:false}]});
+  setTimeout(()=>{const i=document.getElementById('pe-n-'+ln+n);if(i){i.focus();i.select()}},50);
+}
+function pjDelLine(id){
+  const pj=pjOf(S.pjid);if(!pj)return;
+  if(S.confirmL!==id){S.confirmL=id;toast('Tap ✕ again to delete '+id);return}
+  S.confirmL=null;
+  const lines=(pj.lines||[]).filter(l=>l.id!==id).map(l=>({...l,dp:String(l.dp||'').split(',').filter(x=>x.trim().split(':')[0]!==id).join(',')}));
+  pjSave({...pj,lines});
+}
+function pjCycle(id,i){
+  const pj=pjOf(S.pjid);if(!pj)return;const seq=['-','R','A','X','C','I'];
+  const lines=(pj.lines||[]).map(l=>{if(l.id!==id)return l;const r=[...l.r];r[i]=seq[(seq.indexOf(r[i])+1)%seq.length];return {...l,r:r.join('')}});
+  pjSave({...pj,lines});
+}
+
+/* put the programme on people's schedules */
+function pjPlanTasks(pj){
+  const c=pjCalc(pj),out=[],miss=[];
+  for(const l of c.L){
+    if(!l.sd&&!l.fd)continue;
+    const R=[],A=[];[...l.r].forEach((x,i)=>{const m=pjMember(pj,i);if(!m)return;if('RX'.includes(x))R.push(m);if('AX'.includes(x))A.push(m)});
+    const accName=[...l.r].map((x,i)=>'AX'.includes(x)?pjWho(pj,i):'').filter(Boolean)[0]||'';
+    const note=`${pj.name}${pj.code?' ('+pj.code+')':''} programme · ${PJ_LANES[l.ln]} · ${l.dd?fD(l.sd)+' – '+fD(l.fd):fD(l.fd)}${accName?' · Accountable: '+accName:''}`;
+    if(!l.dd){ // gate: a short sign-off for the accountable person
+      const who=[...new Set(A.length?A:R)];if(!who.length){miss.push(l);continue}
+      for(const uid of who)out.push({uid,tid:pj.id+'_'+l.id+'_0',doc:{title:l.n,hours:Math.max(.25,+l.eh||1),start:fmtDT(nextWork(l.fd,cal(uid))),due:ymd(l.fd),priority:'high',notes:note+'\nSign-off gate.'}});
+      continue;
+    }
+    if(!(+l.eh>0))continue;
+    const who=[...new Set(R.length?R:A)];if(!who.length){miss.push(l);continue}
+    const ch=[];for(let i=l.es;i<l.ef;i++){const d=c.wd[i];if(!d)break;const k=ymd(monday(d));if(!ch.length||ch[ch.length-1].k!==k)ch.push({k,a:d,b:d,n:1});else{const x=ch[ch.length-1];x.b=d;x.n++}}
+    ch.forEach((x,j)=>{for(const uid of who)out.push({uid,tid:pj.id+'_'+l.id+'_'+j,doc:{title:l.n+(ch.length>1?` · week ${j+1} of ${ch.length}`:''),hours:Math.max(.25,Math.round(+l.eh*x.n*4)/4),start:fmtDT(nextWork(x.a,cal(uid))),due:ymd(x.b),priority:l.cr?'high':'normal',notes:note+(R.length?'':'\nNo one is set as Responsible, so this is with you as Accountable.')}})});
+  }
+  return {out,miss,c};
+}
+function pjPushModal(){
+  const pj=pjOf(S.pjid);if(!pj)return;
+  const {out,miss}=pjPlanTasks(pj),by={};
+  for(const x of out){const b=by[x.uid]||(by[x.uid]={n:0,h:0,a:null,z:null,w:{}});b.n++;b.h+=x.doc.hours;const s=parseDT(x.doc.start);if(!b.a||s<b.a)b.a=s;const d=parseDT(x.doc.due);if(!b.z||d>b.z)b.z=d;const k=ymd(monday(s));b.w[k]=(b.w[k]||0)+x.doc.hours}
+  for(const id in by){const b=by[id];let k0=null;for(const k in b.w)if(!k0||b.w[k]>b.w[k0])k0=k;const m=parseDT(k0);b.pk=b.w[k0];b.pd=m;b.cap=workMin(m,addDays(m,7),cal(id).base)/60}
+  const keep=[];for(const id in S.tasks)for(const t of S.tasks[id])if(t.pj===pj.id&&(t.status!=='todo'||(t.runs||[]).length))keep.push(t);
+  S.mctx={kind:'pjpush'};
+  openModal(`<h4>${pj.pushedAt?'Update team schedules':'Add to team schedules'}</h4>
+  <p class="small">Each activity goes to the person who is <b>Responsible</b> for it, split into one task per week with hours from its h/day. Gates go to the <b>Accountable</b> person as a sign-off. Tasks are placed on their dates; anything already planned at that time moves later.</p>
+  ${Object.keys(by).length?`<table class="stack" style="margin-top:10px"><thead><tr><th>Person</th><th class="n">Tasks</th><th class="n">Hours</th><th>From – to</th><th class="n">Busiest week</th></tr></thead><tbody>${Object.entries(by).map(([id,b])=>`<tr><td><b>${esc(nameOf(id))}</b></td><td class="n">${b.n}</td><td class="n">${fh(b.h)}</td><td>${esc(fD(b.a))} – ${esc(fD(b.z))}</td><td class="n"${b.pk>b.cap?' style="color:var(--red);font-weight:700"':''}>${fh(b.pk)} of ${fh(b.cap)}<br><span class="tiny mut">w/c ${esc(fD(b.pd))}</span></td></tr>`).join('')}</tbody></table>${Object.values(by).some(b=>b.pk>b.cap)?'<p class="small" style="color:var(--red)">Red means more work than working hours that week. Those tasks will run past their dates unless you lower h/day, move a role to someone else, or accept the delay.</p>':''}`:'<p class="note">No tasks to add: set team members for the roles first (Roles &amp; RACI).</p>'}
+  ${miss.length?`<div class="moves"><b>${miss.length} activit${miss.length>1?'ies have':'y has'} nobody from the team</b> and stay off the schedules: ${esc(miss.slice(0,8).map(l=>l.id).join(', '))}${miss.length>8?'…':''}</div>`:''}
+  ${pj.pushedAt?`<p class="small mut">Tasks from the earlier version that nobody has started are replaced. ${keep.length?keep.length+' task'+(keep.length>1?'s':'')+' already started or done stay as they are.':''}</p>`:''}
+  <div class="row" style="margin-top:18px"><button class="btn red" data-a="pjgo" ${out.length?'':'disabled'}>Add ${out.length} tasks</button><button class="btn ghost" data-a="close">Cancel</button>${pj.pushedAt?`<span class="sp"></span><button class="btn ghost" data-a="pjpull">${S.confirmPull?'Tap again to remove':'Take off schedules'}</button>`:''}</div>`);
+}
+async function pjSend(ops){
+  for(let i=0;i<20&&(inflight||queue.length);i++)await new Promise(r=>setTimeout(r,400));
+  ops.forEach(o=>localApply(o.op,o.path,o.data));render();
+  inflight=true;S.saving=true;let v=null;
+  try{for(let i=0;i<ops.length;i+=120)v=await API('write',S.token,ops.slice(i,i+120))}
+  finally{inflight=false;S.saving=false}
+  if(v)applyView(v);
+}
+async function pjPush(remove){
+  const pj=pjOf(S.pjid);if(!pj)return;
+  const btn=document.querySelector('[data-a=pjgo]');if(btn){btn.disabled=true;btn.textContent='Adding…'}
+  const {out}=remove?{out:[]}:pjPlanTasks(pj),want=new Set(out.map(x=>x.uid+'/'+x.tid)),ops=[],touched=new Set();
+  const untouched=t=>t.status==='todo'&&!(t.runs||[]).length;
+  for(const id in S.tasks)for(const t of S.tasks[id])if(t.pj===pj.id&&untouched(t)&&!want.has(id+'/'+t.id)){ops.push({op:'delete',path:`work/${id}/tasks/${t.id}`});touched.add(id)}
+  for(const x of out){
+    const ex=(S.tasks[x.uid]||[]).find(t=>t.id===x.tid);if(ex&&!untouched(ex))continue;
+    const c=cal(x.uid),s=parseDT(x.doc.start);
+    ops.push({op:'set',path:`work/${x.uid}/tasks/${x.tid}`,data:{...x.doc,project:pj.name.slice(0,100),pj:pj.id,pl:x.tid.split('_')[1],est:x.doc.hours,status:'todo',end:fmtDT(addWork(s,x.doc.hours*60,c)),createdBy:'manager',createdAt:nowStamp(),runs:[],log:[{t:nowStamp(),by:'Manager',text:'From project programme'}]}});
+    touched.add(x.uid);
+  }
+  try{
+    if(ops.length)await pjSend(ops);
+    const cur=pjOf(pj.id)||pj;await pjSave({...cur,pushedAt:remove?'':nowStamp(),status:remove?cur.status:cur.status==='planning'?'active':cur.status});
+    S.cc={};for(const id of touched)await reflow(id);
+    closeModal();toast(remove?'Project tasks taken off the schedules':`${out.length} tasks are on ${new Set(out.map(x=>x.uid)).size} people’s schedules`);
+  }catch(e){fail(e)}
+}
+
+/* client document */
+function pjExportModal(){
+  const pj=pjOf(S.pjid);if(!pj)return;S.mctx={kind:'pjx'};
+  const o=S.pjx||{gantt:1,miles:1,table:1,raci:1,names:1,prog:0};
+  openModal(`<h4>Export for client</h4><p class="small mut">A clean programme document with your company name, the client’s details and revision. Nothing internal (hours, team load) is included.</p>
+  <form id="pxf">${[['gantt','Gantt chart (week by week)'],['miles','Key dates and gates'],['table','Activity schedule with dates'],['raci','Responsibility matrix (RACI)'],['names','Show names in the matrix (otherwise roles only)'],['prog','Show % complete']].map(([k,l])=>`<label class="opt ${o[k]?'on':''}" style="margin-top:6px"><input type="checkbox" name="${k}" ${o[k]?'checked':''}><span>${l}</span></label>`).join('')}
+  <div class="grid2"><label class="f">Revision<input name="rev" value="${esc(pj.rev||'R0')}"></label><label class="f">Date of issue<input name="issued" type="date" value="${ymd(new Date())}"></label></div>
+  <div class="row" style="margin-top:18px"><button type="submit" name="fmt" value="pdf" class="btn dark">Download PDF</button><button type="submit" name="fmt" value="doc" class="btn">Word file</button><button type="submit" name="fmt" value="print" class="btn ghost">Print view</button></div></form>`);
+}
+function pjDocHTML(pj,o,forWord){
+  const E=esc,c=pjCalc(pj),pr=pjProgress(pj),fd=d=>d?d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const L=['D','F','C','I'].flatMap(k=>c.L.filter(l=>l.ln===k).sort((a,b)=>a.es-b.es||a.ef-b.ef));
+  const wk=c.fin?Math.ceil(((c.fin-c.t0)/864e5+1)/7):0,step=wk>40?4:wk>22?2:1,cols=Math.ceil(wk/step);
+  const pc=l=>{const g=pr.by[l.id];return g&&g.t?Math.round(g.d/g.t*100)+'%':'0%'};
+  let h=`<table class="hd"><tr><td><div class="co">${E(pj.company||pjCompany())}</div><div class="tt">Project programme</div><div class="pn">${E(pj.name)}</div></td>
+  <td class="meta"><b>Client:</b> ${E(pj.client||'–')}<br><b>Location:</b> ${E(pj.location||'–')}<br><b>Ref.:</b> ${E(pj.code||'–')}<br><b>Revision:</b> ${E(o.rev||pj.rev||'R0')}<br><b>Issued:</b> ${E(fd(parseDT(o.issued)||new Date()))}</td></tr></table>
+  <table class="k"><tr><td><b>${E(fd(c.t0))}</b><br>Start</td><td><b>${E(fd(c.fin))}</b><br>Completion &amp; handover</td><td><b>${wk} weeks</b><br>${c.end} working days</td><td><b>${pj.week==5?'Mon–Fri':'Mon–Sat'}</b><br>Working week</td></tr></table>`;
+  if(o.miles){const M=L.filter(l=>l.ms||/^gate/i.test(l.n));if(M.length)h+=`<h2>Key dates</h2><table><tr><th>Milestone</th><th>Planned date</th>${o.prog?'<th>Status</th>':''}</tr>${M.map(l=>`<tr><td>${E(l.n.replace(/^gate:\s*/i,'').replace(/^./,m=>m.toUpperCase()))}</td><td class="d">${E(fd(l.fd))}</td>${o.prog?`<td>${pc(l)==='100%'?'Achieved':'Planned'}</td>`:''}</tr>`).join('')}<tr><td><b>Completion and handover</b></td><td class="d"><b>${E(fd(c.fin))}</b></td>${o.prog?'<td></td>':''}</tr></table>`}
+  if(o.gantt&&cols){
+    let g=`<h2>Programme chart</h2><table class="g"><tr><th class="an">Activity</th>${Array.from({length:cols},(_,i)=>`<th class="w">W${i*step+1}${step>1?'–'+Math.min(wk,i*step+step):''}<br><span>${E(addDays(c.t0,i*step*7).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span></th>`).join('')}</tr>`;
+    for(const k of ['D','F','C','I']){const rows=L.filter(l=>l.ln===k);if(!rows.length)continue;g+=`<tr><td class="ln" colspan="${cols+1}">${E(PJ_LANES[k])}</td></tr>`;
+      for(const l of rows){const a=(l.dd?l.sd:l.fd)-c.t0,b=l.fd-c.t0+864e5;
+        g+=`<tr><td class="an">${E(l.n)}</td>${Array.from({length:cols},(_,i)=>{const x=i*step*7*864e5,y=x+step*7*864e5,on=a<y&&b>x;return on?(l.dd?`<td class="w" bgcolor="${l.cr?'#e4002b':'#8c8c8c'}" style="background:${l.cr?'#e4002b':'#8c8c8c'}">&nbsp;</td>`:`<td class="w ms">&#9670;</td>`):'<td class="w">&nbsp;</td>'}).join('')}</tr>`}}
+    h+=g+`</table><p class="m"><span style="background:#e4002b;color:#e4002b">&nbsp;&nbsp;&nbsp;</span> Critical path (sets the completion date) &nbsp; <span style="background:#8c8c8c;color:#8c8c8c">&nbsp;&nbsp;&nbsp;</span> Other activities &nbsp; &#9670; Gate / approval</p>`;
+  }
+  if(o.table)h+=`<h2>Activity schedule</h2><table><tr><th>Activity</th><th>Duration</th><th>Start</th><th>Finish</th>${o.prog?'<th>Done</th>':''}</tr>${['D','F','C','I'].map(k=>{const rows=L.filter(l=>l.ln===k);return rows.length?`<tr><td class="ln" colspan="${o.prog?5:4}">${E(PJ_LANES[k])}</td></tr>`+rows.map(l=>`<tr><td>${E(l.n)}</td><td class="d">${l.dd?l.dd+' days':'Gate'}</td><td class="d">${l.dd?E(fd(l.sd)):''}</td><td class="d">${E(fd(l.fd))}</td>${o.prog?`<td class="d">${pc(l)}</td>`:''}</tr>`).join(''):''}).join('')}</table>`;
+  if(o.raci){
+    const used=PJ_ROLES.map((r,i)=>i).filter(i=>(pj.lines||[]).some(l=>l.r[i]!=='-'));
+    h+=`<h2>Responsibility matrix</h2><p class="m">R = responsible (does the work) · A = accountable (approves) · C = consulted · I = informed</p><table class="r"><tr><th>Activity</th>${used.map(i=>`<th class="c">${E(PJ_ROLES[i][1])}${o.names&&pjWho(pj,i)?'<br><span>'+E(pjWho(pj,i))+'</span>':''}</th>`).join('')}</tr>
+    ${Object.keys(PJ_LANES).map(k=>{const rows=(pj.lines||[]).filter(l=>l.ln===k);return rows.length?`<tr><td class="ln" colspan="${used.length+1}">${E(PJ_LANES[k].split(' (')[0])}</td></tr>`+rows.map(l=>`<tr><td>${E(l.n)}</td>${used.map(i=>{const x=l.r[i];return `<td class="c${'AX'.includes(x)?' a':''}">${x==='-'?'':x==='X'?'A/R':x}</td>`}).join('')}</tr>`).join(''):''}).join('')}</table>`;
+  }
+  h+=`<h2>Notes</h2><ul>${String(pj.notes||'').split(/\n+/).filter(s=>s.trim()).map(s=>`<li>${E(s)}</li>`).join('')}<li>Durations are in working days (${pj.week==5?'Monday to Friday':'Monday to Saturday'})${c.hol.size?', excluding declared holidays':''}.</li><li>Dates after an approval gate assume the approval is given on the planned date; a later approval moves the dates that follow by the same amount.</li></ul>
+  <p class="m">Prepared by ${E(pj.company||pjCompany())}.</p>`;
+  const css=`body{font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#111}table{width:100%;border-collapse:collapse;margin-bottom:8px}th{background:#111;color:#fff;text-align:left;padding:4px 5px;font-size:8pt}td{border-bottom:1px solid #ddd;padding:3px 5px;vertical-align:top}
+  .hd td{border:0;border-top:6px solid #e4002b;padding-top:8px}.co{font-weight:bold;font-size:11pt}.tt{font-size:20pt;font-weight:bold;margin-top:4px}.pn{font-size:13pt}.meta{width:34%;font-size:9pt;line-height:1.5}
+  h2{font-size:12pt;margin:16px 0 6px;border-bottom:2px solid #e4002b;padding-bottom:3px}.m{color:#666;font-size:8pt}.d{white-space:nowrap}
+  table.k td{border:1px solid #ddd;width:25%;text-align:center;padding:6px}table.k b{font-size:12pt}
+  .g td,.g th{padding:2px 2px;font-size:7pt}.g th.w{text-align:center;font-weight:normal}.g th span{color:#ccc}.g td.w{border:1px solid #eee;width:${Math.max(2,Math.floor(62/Math.max(cols,1)))}%}.g td.ms{text-align:center;font-size:8pt}.g .an{width:30%}
+  td.ln{background:#f0f0f0;font-weight:bold;border-bottom:1px solid #111}.r td.c,.r th.c{text-align:center;font-size:7.5pt}.r th span{font-weight:normal;color:#ccc}.r td.a{font-weight:bold;color:#e4002b}`;
+  const page=forWord?`<style>@page S1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:30pt}div.S1{page:S1}</style>`:`<style>@page{size:A4 landscape;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`;
+  return `<html><head><meta charset="utf-8"><title>${E(pj.name)} programme</title><style>${css}</style>${page}</head><body>${forWord?'<div class="S1">':''}${h}${forWord?'</div>':''}</body></html>`;
+}
+async function pjExport(f,fmt){
+  const pj=pjOf(S.pjid);if(!pj)return;
+  const o={gantt:!!f.gantt,miles:!!f.miles,table:!!f.table,raci:!!f.raci,names:!!f.names,prog:!!f.prog,rev:f.rev,issued:f.issued};S.pjx=o;
+  const file=(pj.name+' programme '+(o.rev||'R0')).replace(/[^\w .()-]/g,'').slice(0,80);
+  const dl=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+  if(fmt==='doc'){dl(new Blob(['﻿'+pjDocHTML(pj,o,true)],{type:'application/msword'}),file+'.doc');toast('Word file downloaded');return}
+  if(fmt==='print'){const w=window.open(URL.createObjectURL(new Blob([pjDocHTML(pj,o).replace('</body>','<script>setTimeout(()=>print(),400)<\/script></body>')],{type:'text/html'})),'_blank');if(!w)toast('Allow pop-ups to open the print view.');return}
+  toast('Making the PDF…');
+  const r=await API('makePdf',S.token,pjDocHTML(pj,o),file);
+  const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  dl(new Blob([u],{type:'application/pdf'}),r.name);toast('PDF downloaded');
+}
+function pjClick(a,b,p){
+  switch(a){
+    case 'pjnew':pjModal(null);return true;
+    case 'pjopen':S.view='project';S.pjid=p;S.pjtab='plan';render();scrollTo(0,0);return true;
+    case 'pjtab':S.pjtab=b.dataset.v;S.pdirty=false;render();return true;
+    case 'pjedit':S.confirmPj=0;pjModal(S.pjid);return true;
+    case 'pjdel':if(S.confirmPj){S.confirmPj=0;const pj=pjOf(S.pjid);pjPush(true).then(()=>db.doc('proj/'+pj.id).delete()).then(()=>{closeModal();S.view='projects';render();toast('Project deleted')}).catch(fail)}else{S.confirmPj=1;b.textContent='Tap again to delete'}return true;
+    case 'pjladd':pjAddLine(b.dataset.v);return true;
+    case 'pjldel':pjDelLine(p);return true;
+    case 'pjrc':pjCycle(p,+b.dataset.v);return true;
+    case 'pjpush':S.confirmPull=0;pjPushModal();return true;
+    case 'pjgo':pjPush(false);return true;
+    case 'pjpull':if(S.confirmPull){S.confirmPull=0;b.disabled=true;pjPush(true)}else{S.confirmPull=1;b.textContent='Tap again to remove'}return true;
+    case 'pjexport':pjExportModal();return true;
+  }
+  return false;
+}
+function pjChange(el){
+  const pj=pjOf(S.pjid);if(!pj)return false;
+  if(el.dataset.pj){S.pdirty=false;pjEditLine(el.dataset.l,el.dataset.pj,el.type==='checkbox'?el.checked:el.value);return true}
+  if(el.dataset.pjr){S.pdirty=false;const roles={...(pj.roles||{})};if(el.value)roles[el.dataset.pjr]=el.value;else delete roles[el.dataset.pjr];pjSave({...pj,roles});return true}
+  if(el.dataset.pjx){S.pdirty=false;pjSave({...pj,ext:{...(pj.ext||{}),[el.dataset.pjx]:el.value.slice(0,80)}});return true}
+  return false;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
@@ -1283,12 +1666,14 @@ document.addEventListener('click',e=>{
     case 'pinreset':resetPin(p);break;
     case 'mypin':pinModal();break;
     case 'logout':doLogout();break;
+    default:pjClick(a,b,p);
   }
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('show'))closeModal()});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const id=e.target.getAttribute('id'),f=Object.fromEntries(new FormData(e.target).entries()),btn=e.target.querySelector('button[type=submit]');
+  if(id==='pjf')return savePj(f).catch(fail);if(id==='pxf'){if(btn)btn.disabled=true;try{await pjExport(f,(e.submitter&&e.submitter.value)||'pdf')}catch(err){fail(err)}finally{if(btn)btn.disabled=false}return}
   if(id==='af')return submitAssign();if(id==='tf')return saveTaskEdit();if(id==='rf')return saveRoutine().catch(fail);if(id==='hf')return saveOff().catch(fail);
   if(btn)btn.disabled=true;
   try{
@@ -1301,10 +1686,11 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('input',e=>{
   if(S.view==='team'&&e.target.closest('#main'))S.dirty=true;
+  if(e.target.closest('#pjv'))S.pdirty=true;
   if(e.target.closest('#af'))previewAssign();
   const k=e.target.dataset.f;if(k){S.filt[k]=e.target.value;render()}
 });
-document.addEventListener('change',e=>{if(e.target.closest('#rf'))routineFormSync();if(e.target.closest('#hf'))offFormSync();if(e.target.id==='rp-p'){S.rf.period=e.target.value;const c=$('#rp-c');if(c)c.style.display=e.target.value==='custom'?'grid':'none'}if(S.view==='team'&&e.target.closest('#main'))S.dirty=true;if(e.target.closest('#af'))previewAssign()});
+document.addEventListener('change',e=>{if(e.target.closest('#pjv')&&pjChange(e.target))return;if(e.target.closest('#pjf,#pxf'))document.querySelectorAll('#modal .opt').forEach(o=>o.classList.toggle('on',!!o.querySelector('input:checked')));if(e.target.closest('#rf'))routineFormSync();if(e.target.closest('#hf'))offFormSync();if(e.target.id==='rp-p'){S.rf.period=e.target.value;const c=$('#rp-c');if(c)c.style.display=e.target.value==='custom'?'grid':'none'}if(S.view==='team'&&e.target.closest('#main'))S.dirty=true;if(e.target.closest('#af'))previewAssign()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 setInterval(()=>{if(!document.hidden)pull()},45000);
 setInterval(()=>{try{assistantTick()}catch(e){}},60000);
